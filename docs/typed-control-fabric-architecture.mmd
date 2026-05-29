@@ -1,0 +1,31 @@
+flowchart LR
+  author["Plugin author<br/>versioned Python DSL"] --> builder["Machine builder<br/>pleasant authoring API"]
+  builder --> compiler["Pydantic compiler<br/>MachineIR validation"]
+  compiler --> schemas["JSON Schema export<br/>IR + runtime payloads"]
+  compiler --> ir["Compiled machine IR<br/>boring inspectable JSON"]
+
+  ir --> runtime["Runtime planner<br/>select transitions"]
+  runtime --> scope_state["Persisted scope state<br/>restartable per scope/key"]
+  runtime --> route_plan["Route plan<br/>owned work + expected outputs"]
+  route_plan --> queue["State-machine work queue<br/>dedupe + retry identity"]
+  queue --> supervisor["Supervisor<br/>capacity timeout backoff dead-letter"]
+  supervisor --> runner["Hired-agent runner<br/>bounded execution"]
+  supervisor --> steps["Deterministic steps<br/>scan render migrate validate"]
+
+  runner --> artifacts["Artifacts<br/>talk entries pages receipts outputs"]
+  steps --> artifacts
+  artifacts --> validators["Evidence validators<br/>schema + policy checks"]
+  validators --> evidence["Evidence receipts<br/>trusted proof"]
+  evidence --> ledger["Ledger + lakestore<br/>durable events"]
+  ledger --> runtime
+
+  classDef intent fill:#f6f0ff,stroke:#6d4aff,color:#22154a
+  classDef typed fill:#e9f7ef,stroke:#248a4b,color:#0d321b
+  classDef runtime fill:#edf4ff,stroke:#2f66c7,color:#10274d
+  classDef proof fill:#fff6df,stroke:#b27a00,color:#3d2a00
+
+  class author,builder intent
+  class compiler,schemas,ir typed
+  class runtime,scope_state,route_plan,queue,supervisor,runner,steps runtime
+  class artifacts,validators,evidence,ledger proof
+

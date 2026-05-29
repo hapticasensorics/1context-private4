@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant D as Daemon Tick
+  participant S as Source Scanner
+  participant R as Runtime Planner
+  participant P as Route Planner
+  participant Q as Work Queue
+  participant V as Supervisor
+  participant A as Agent/Step
+  participant E as Evidence Validator
+  participant L as Ledger/Lakestore
+  participant W as Wiki Surface
+
+  D->>S: scan durable facts
+  S-->>R: facts and freshness
+  R->>R: select transition from typed IR
+  R->>P: derive route plan
+  P-->>R: typed route plan + explicit non-work outcomes
+  R->>Q: enqueue owned jobs
+  Q-->>V: queued/running/retryable work
+  V->>A: launch within capacity and timeout policy
+  A-->>E: artifact or typed failure outcome
+  E-->>L: evidence receipt
+  L-->>R: event stream for next transition
+  R->>R: persist scope state
+  R->>W: rebuild reader surface when evidence requires it
+  W-->>L: render evidence and manifest events
+

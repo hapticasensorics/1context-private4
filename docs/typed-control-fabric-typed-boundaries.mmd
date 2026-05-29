@@ -1,0 +1,53 @@
+flowchart TB
+  subgraph DSL["DSL: orchestration intent"]
+    machine["Machine"]
+    scope["Scope"]
+    transition["Transition"]
+    action["Action builders"]
+  end
+
+  subgraph ABI["Pydantic ABI: legal contracts"]
+    machine_ir["MachineIR"]
+    action_ir["ActionIR union"]
+    route_models["RoutePlan / GrowthPlan"]
+    queue_models["WorkItem"]
+    supervision_models["SupervisionPlan"]
+    evidence_models["EvidenceReceipt"]
+    result_models["HiredAgentResult"]
+  end
+
+  subgraph Runtime["Runtime: execution and persistence"]
+    selector["Transition selector"]
+    queue["Queue store"]
+    supervisor["Supervisor"]
+    runner["Agent runner"]
+    state["Scope state store"]
+  end
+
+  subgraph Proof["Proof surface"]
+    artifacts["Artifacts"]
+    validators["Validators"]
+    ledger["Ledger events"]
+    schemas["JSON Schemas"]
+  end
+
+  machine --> machine_ir
+  scope --> machine_ir
+  transition --> machine_ir
+  action --> action_ir
+  machine_ir --> selector
+  action_ir --> selector
+  route_models --> queue
+  queue_models --> queue
+  supervision_models --> supervisor
+  result_models --> runner
+  evidence_models --> ledger
+  selector --> state
+  runner --> artifacts
+  artifacts --> validators
+  validators --> evidence_models
+  machine_ir --> schemas
+  route_models --> schemas
+  queue_models --> schemas
+  evidence_models --> schemas
+
